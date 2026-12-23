@@ -1,4 +1,4 @@
-#include "common.hpp"
+#include "stream/triad.hpp"
 #include <omp.h>
 #include <chrono>
 

@@ -1,4 +1,4 @@
-# 001 · Where does thread scaling change?
+# CPU 001 · Where does thread scaling change?
 
 For each index compute a[i] = b[i] + 3.0 * c[i]. All arrays contain 16,777,216 doubles. Each thread handles a disjoint contiguous range.
 
@@ -16,13 +16,20 @@ For each index compute a[i] = b[i] + 3.0 * c[i]. All arrays contain 16,777,216 d
 | 4 | | | | |
 | 8 | | | | |
 
+## Run from the repository root
+
+Use the [OpenMP baseline](../../kernels/cpu/stream/triad.cpp). Record the prediction above before starting the sweep.
+
+```bash
+make test
+bash sweep.sh
+```
+
+The sweep runs 1, 2, 4 and 8 threads. Find the CSV files and system details in the printed directory under `results/cpu/`.
+
 ## After running
 
 Record the results directory and power mode. Check the reported thread counts. What is the largest discrepancy? List two possible causes. Design one experiment whose expected outcome differs between them.
-
-## Second session
-
-Predict GPU kernel time for the same arrays. State which data is already on the device. Run the GPU validation and baseline, then explain what extra work a host-to-host comparison would need.
 
 ## Close the notebook
 

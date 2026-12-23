@@ -1,5 +1,5 @@
 #include <cuda_runtime.h>
-#include "common.hpp"
+#include "stream/triad.hpp"
 
 static void check(cudaError_t status) {
     if (status != cudaSuccess) throw std::runtime_error(cudaGetErrorString(status));

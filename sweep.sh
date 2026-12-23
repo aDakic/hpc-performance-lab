@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 make cpu
-mkdir -p results
-out=$(mktemp -d results/triad-XXXXXXXX)
+mkdir -p results/cpu
+out=$(mktemp -d results/cpu/triad-XXXXXXXX)
 echo "Saving to $out"
 export OMP_PLACES=cores OMP_PROC_BIND=spread OMP_DYNAMIC=false
 {
