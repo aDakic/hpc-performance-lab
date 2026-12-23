@@ -1,31 +1,16 @@
 # HPC Performance Lab
 
-**First question** · On your i9-10885H, what happens to useful bandwidth when a double-precision Triad goes from one to eight threads?
+Start with [CPU 001 · STREAM Triad](experiments/cpu/001-triad.md). Every CPU experiment follows the same three stages in its own notebook.
 
-Start in [CPU experiment 001](experiments/cpu/001-triad.md). Write your prediction before running the sweep or reading the reporting code. The first goal is to explain a result. Keep the original baseline available for comparison.
+1. **Roofline** — Calculate one-core and whole-CPU ceilings for this kernel. Record predictions before timing.
+2. **Single-core optimization** — Pin one thread, measure the baseline, test changes independently and select a validated variant.
+3. **Scaling** — Rerun the selected variant on one core, then add physical cores and explain the gap to the whole-CPU ceiling.
 
-## First session · 60 minutes
+Copy the [CPU template](experiments/cpu/template.md) for each new kernel. Reuse relevant hardware measurements and recalculate the model for the current operation and data layout.
 
-1. **15 min alone** — Model the loop, predict the curve and record a reason you could be wrong.
-2. **15 min alone** — Build, validate and collect the baseline on your laptop.
-3. **15 min alone** — Plot or tabulate the medians. Explain the biggest surprise from memory.
-4. **10 min together** — Share your notes and CSV. Ask for one question at level 1.
-5. **5 min alone** — Choose one variable to change next time and predict the outcome.
+## First deep work session
 
-## CPU · Linux, GNU Make and GCC with OpenMP
-
-Run from the repository root. The default build and tests require only the CPU toolchain. Record compiler version, power mode and background activity. Use consistent conditions across runs.
-
-```bash
-make test
-bash sweep.sh
-```
-
-The sweep saves raw CSV and system details in a fresh directory under `results/cpu/`. To run one configuration manually:
-
-```bash
-OMP_NUM_THREADS=1 ./build/triad_cpu 16777216 11
-```
+Spend the first session on the two Rooflines. Write down your assumptions independently, ask the mentor to challenge one, then revise or defend your prediction. The Triad notebook contains the single-core commands and a separate scaling step for later sessions.
 
 ## How to read a run
 
@@ -37,7 +22,7 @@ This is a STREAM-style Triad exercise, not an official STREAM result. Useful GB/
 
 | Track | Kernel | Experiment | Template |
 | --- | --- | --- | --- |
-| CPU (default) | [OpenMP](kernels/cpu/stream/triad.cpp) | [Thread scaling](experiments/cpu/001-triad.md) | [CPU notes](experiments/cpu/template.md) |
+| CPU (default) | [OpenMP](kernels/cpu/stream/triad.cpp) | [Triad](experiments/cpu/001-triad.md) | [CPU notes](experiments/cpu/template.md) |
 | GPU (optional) | [CUDA](kernels/gpu/stream/triad.cu) | [Kernel timing and build instructions](experiments/gpu/001-triad.md) | [GPU notes](experiments/gpu/template.md) |
 
 Each track numbers experiments independently. Both use the [shared Triad harness](common/stream/triad.hpp) for initialization, validation and reporting.
