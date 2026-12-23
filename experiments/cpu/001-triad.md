@@ -36,6 +36,10 @@ out=$(mktemp -d results/cpu/triad-one-XXXXXXXX)
 OMP_NUM_THREADS=1 OMP_PROC_BIND=false taskset -c "$CPU_ID" ./build/triad_cpu 16777216 11 > "$out/baseline.csv"
 ```
 
+The CPU executable accepts element count and measured samples. Default storage is three 128 MiB arrays. Two warmups precede sampling. Every output element is checked after the last sample. CSV goes to stdout and a summary to stderr.
+
+This exercise uses a STREAM-style Triad. Report results as local measurements. Useful GB/s counts the logical input and output bytes using decimal units. Actual DRAM traffic can differ. CPU timing includes entering and leaving the OpenMP region. Use tiny test cases for correctness only.
+
 Repeat the pinned run for each variant with a distinct CSV filename. Compare useful GB/s, elapsed time and generated instructions.
 
 | Variant and hypothesis | Prediction | Median and spread | Correct? | Evidence explaining the gap |

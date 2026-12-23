@@ -1,44 +1,59 @@
 # HPC Performance Lab
 
-Start with [CPU 001 · STREAM Triad](experiments/cpu/001-triad.md). Every CPU experiment follows the same three stages in its own notebook.
+HPC Performance Lab is a collection of hands-on experiments in CPU and GPU performance engineering. The goal is to take an unfamiliar computational kernel, predict how fast it can run, and explain what limits it on a particular machine.
 
-1. **Roofline** — Calculate one-core and whole-CPU ceilings for this kernel. Record predictions before timing.
-2. **Single-core optimization** — Pin one thread, measure the baseline, test changes independently and select a validated variant.
-3. **Scaling** — Rerun the selected variant on one core, then add physical cores and explain the gap to the whole-CPU ceiling.
+The current focus is **CPU optimization with C++ and OpenMP**. A separate CUDA track lets us revisit the same problems on a GPU and test which assumptions carry over.
 
-Copy the [CPU template](experiments/cpu/template.md) for each new kernel. Reuse relevant hardware measurements and recalculate the model for the current operation and data layout.
+## What we want to learn
 
-## First deep work session
+- Connect an algorithm’s work and data movement to the limits of the hardware.
+- Use generated assembly, hardware counters and controlled measurements to test competing explanations.
+- Recognize when an optimization helps, when it stops helping, and how that changes with input size or architecture.
+- Build a repeatable investigation process that works on the next unfamiliar kernel.
 
-Spend the first session on the two Rooflines. Write down your assumptions independently, ask the mentor to challenge one, then revise or defend your prediction. The Triad notebook contains the single-core commands and a separate scaling step for later sessions.
+## How we approach each CPU experiment
 
-## How to read a run
+Every kernel gets its own [experiment notebook](experiments/cpu/template.md). Hardware measurements can be reused across experiments. The performance model depends on the kernel, input shape and data layout.
 
-The CPU executable accepts element count and measured samples. Default storage is three 128 MiB arrays. Two warmups precede sampling. Every output element is checked after the last sample. CSV goes to stdout and a summary to stderr.
+### 1. Model one core and the whole CPU
 
-This is a STREAM-style Triad exercise, not an official STREAM result. Useful GB/s counts the logical input and output bytes using decimal units. Actual DRAM traffic can differ. CPU timing includes entering and leaving the OpenMP region. Use tiny test cases for correctness only.
+Estimate the work and the bytes crossing the relevant memory boundary. Build a Roofline for one physical core and another for the whole CPU, using the compute and bandwidth limits for each. Record the predicted runtime, the likely bottleneck and one observation that would challenge the prediction.
 
-## Project layout
+### 2. Optimize on one core
 
-| Track | Kernel | Experiment | Template |
-| --- | --- | --- | --- |
-| CPU (default) | [OpenMP](kernels/cpu/stream/triad.cpp) | [Triad](experiments/cpu/001-triad.md) | [CPU notes](experiments/cpu/template.md) |
-| GPU (optional) | [CUDA](kernels/gpu/stream/triad.cu) | [Kernel timing and build instructions](experiments/gpu/001-triad.md) | [GPU notes](experiments/gpu/template.md) |
+Pin a thread, validate the baseline and measure it repeatedly. Investigate the largest gap between prediction and observation. Change one thing at a time, predict its effect and check correctness again. Keep the original implementation so each result can be reproduced.
 
-Each track numbers experiments independently. Both use the [shared Triad harness](common/stream/triad.hpp) for initialization, validation and reporting.
+### 3. Scale the chosen implementation
 
-## Where to go next
+Keep the problem size fixed. Rerun the chosen implementation on one core as the speedup reference, then add physical cores. Evaluate simultaneous multithreading separately. Compare the scaling curve with the whole-CPU Roofline and design a follow-up test for any unexplained change.
 
-| Stage | Investigation |
+## What counts as a result?
+
+A useful experiment leaves enough evidence for someone else to reproduce the run and assess the explanation. Record the hardware, code revision, compiler flags, thread placement, timing boundaries, correctness checks and variation across runs. Keep the original prediction alongside the measurements.
+
+A failed optimization can be a useful result. If unrolling leaves throughput unchanged, for example, what did the compiler actually generate? What measurement would distinguish two plausible explanations?
+
+## Deep work and AI
+
+Start independently. Write down a hypothesis and a prediction before asking for feedback. The [deep work mentor](.agents/skills/deep-work-mentor/SKILL.md) defaults to one guiding question at a time. Request stronger hints, an experiment design or implementation help when useful.
+
+After the investigation, explain the result from memory. When a review question proves useful across kernels, add it to the mentoring workflow so the next experiment benefits from it.
+
+## Roadmap
+
+| Kernel family | Question to investigate |
 | --- | --- |
-| Triad, then Copy, Scale and Add | How does the bandwidth curve change with the operation? |
-| Reduction and dot product | Can two loops reading the same amount of data sustain different rates? |
-| Transpose and GEMV | What happens when the shape changes at fixed element count? |
-| GEMM | How does data reuse affect the performance ceiling? |
-| Unseen kernel | Apply the workflow without hints, then review it together. |
+| STREAM operations | How does the mix of reads and writes affect sustainable bandwidth? |
+| Reductions and dot products | How do dependencies affect instruction throughput? |
+| Matrix transpose | How does access order change memory traffic? |
+| Matrix-vector multiplication (GEMV) | When does vector reuse depend on matrix shape? |
+| Matrix multiplication (GEMM) | How much data reuse can each level of the memory hierarchy provide? |
 
-Only Triad has starter code. For each new problem copy the experiment template, write a reference and a test, then preserve each measured variant. After two investigations, decide which review questions were useful enough to add to the project mentor instructions.
+## Explore the lab
 
-## Working with AI
+| Track | Implementations | Experiment notes | Start a new investigation |
+| --- | --- | --- | --- |
+| CPU | [C++ and OpenMP](kernels/cpu/) | [CPU experiments](experiments/cpu/) | [CPU template](experiments/cpu/template.md) |
+| GPU | [CUDA](kernels/gpu/) | [GPU experiments](experiments/gpu/) | [GPU template](experiments/gpu/template.md) |
 
-The repository includes AGENTS.md and a project-local mentor skill. In a separate chat, supply those instructions and your current experiment notes. Start with “HPC lab, CPU experiment 001, level 1. Here is my prediction. Ask one question.” Keep answers and measurements out of your original prediction section.
+Each track has its own experiment numbering and build instructions. [Shared code](common/) handles input setup, validation and reporting. Start with an existing notebook for run commands, or copy the appropriate template for a new kernel.
